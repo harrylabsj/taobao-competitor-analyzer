@@ -1,9 +1,9 @@
 ---
-name: taobao-competitor-analyzer
-description: Analyze a Taobao product against marketplace competitors by searching the same product name on JD.com, Pinduoduo, and Vipshop, then extracting visible price information through browser automation only. Use when the user provides a product name and wants a cross-platform price check, competitor snapshot, price comparison table, or marketplace research without using APIs.
+name: browser-e-commerce
+description: Browser-based e-commerce price comparison tool. Analyze a Taobao product against marketplace competitors by searching the same product name on JD.com, Pinduoduo, and Vipshop, then extracting visible price information through browser automation only. Use when the user provides a product name and wants a cross-platform price check, competitor snapshot, price comparison table, or marketplace research without using APIs.
 ---
 
-# Taobao Competitor Analyzer
+# Browser e-commerce
 
 Compare a Taobao product with the same or closest-matching listings on 京东、拼多多、唯品会 using the browser tool only. Work from a product name, collect visible listing information, and return a compact comparison with price evidence and caveats.
 
