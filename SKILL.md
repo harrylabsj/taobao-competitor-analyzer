@@ -1,11 +1,16 @@
 ---
 name: taobao-competitor-analyzer
-description: Analyze a Taobao product against marketplace competitors by searching the same product name on JD.com, Pinduoduo, and Vipshop, then extracting visible price information through browser automation only. Use when the user wants to 查淘宝同款、比价、看竞品、分析同款值不值得买、判断哪个平台更划算、比较京东拼多多唯品会价格、做跨平台商品对比、找最低可见价、识别近似款风险, or get a cross-platform price check, competitor snapshot, buying recommendation, seller-risk comparison, or marketplace research report without using APIs.
+description: Compare a Taobao product with JD.com, Pinduoduo, and Vipshop using browser-visible evidence only, then tell the user where it is actually worth buying. Use when the user wants to 查淘宝同款、比价、看竞品、分析值不值得买、判断哪个平台更划算、比较京东拼多多唯品会价格、找最低可见可比价、识别近似款风险, or get a cross-platform price check, buying recommendation, seller-risk comparison, or marketplace research report without using APIs.
 ---
 
 # Taobao Competitor Analyzer
 
 Compare a Taobao product with the same or closest-matching listings on 京东、拼多多、唯品会 using the browser tool only. Work from a product name, collect visible listing information, and return a compact comparison with price evidence, match quality, buying recommendation, and risk notes.
+
+What makes this skill useful:
+- It compares comparable items instead of chasing misleading low prices.
+- It explains whether a lower price depends on coupons, membership, subsidy, or group-buy.
+- It ends with a clear buy / wait / avoid recommendation instead of just a table.
 
 ## When To Use
 
