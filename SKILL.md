@@ -23,6 +23,18 @@ Use this skill when the user is effectively asking:
 
 The skill should optimize for purchase decisions, not raw data collection.
 
+## Commerce Matrix
+
+This skill is the cross-platform comparison node in the shopping matrix.
+
+Prefer nearby skills when the task is narrower:
+- `taobao-shopping` for Taobao-only listing and seller evaluation
+- `jd-shopping` for trust-first self-operated buying
+- `pdd-shopping` for low-price and subsidy-first buying
+- `tianmao` for flagship-store and authenticity-first buying
+- `vip` for branded discount and flash-sale buying
+- `alibaba-shopping` when the user first needs to choose between Taobao, Tmall, and 1688
+
 ## Workflow
 
 1. Normalize the input product name.
