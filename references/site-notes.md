@@ -13,6 +13,7 @@ Use browser-visible marketplace pages to collect price evidence for the same or 
 - Do not use APIs, hidden JSON endpoints, or scraping shortcuts outside the browser tool.
 - Price is not enough; capture trust, conditions, and caveats.
 - The final answer should help the user choose, not just browse.
+- Read `category-playbooks.md` when the product category changes how much price should matter.
 
 ## Baseline Discipline
 
@@ -52,6 +53,18 @@ Use conservative comparison:
 - Treat member-only, group-buy, payment, and regional subsidy prices as conditional.
 - For multi-pack daily goods, compare unit price and total quantity.
 - For electronics, beauty, apparel, infant goods, medical/safety goods, and branded products, keep authenticity, warranty, and channel trust ahead of headline price.
+
+## Category Shortcut
+
+Use `references/category-playbooks.md` to decide which risk dominates:
+- warranty and invoice for electronics/appliances
+- authenticity, batch, and expiry for beauty/personal care
+- unit price, pack count, and freshness for food/daily goods
+- size, color, style code, and return policy for apparel/shoes/bags
+- official authorization and safety evidence for baby/health/safety products
+- ISBN/model/count and shipping for books/stationery/low-risk standard goods
+
+When category risk and headline price disagree, mention the conflict and let category risk control recommendation strength.
 
 ## JD
 
@@ -110,6 +123,7 @@ Use short, decision-friendly language.
 
 Recommended summary fields:
 - Taobao baseline status
+- category strategy and buying posture
 - lowest visible raw price
 - lowest visible comparable price
 - whether the comparison is apples-to-apples

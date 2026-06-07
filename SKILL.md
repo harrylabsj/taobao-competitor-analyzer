@@ -1,17 +1,18 @@
 ---
 name: taobao-competitor-analyzer
-description: Compare a Taobao product with JD.com, Pinduoduo, and Vipshop using browser-visible evidence only, normalize prices, score same-item confidence, and tell the user where it is actually worth buying. Use when the user wants to 查淘宝同款、比价、看竞品、分析值不值得买、判断哪个平台更划算、比较京东拼多多唯品会价格、找最低可见可比价、识别近似款风险, or get a cross-platform price check, buying recommendation, seller-risk comparison, or marketplace research report without using APIs.
+description: Compare a Taobao product with JD.com, Pinduoduo, and Vipshop using browser-visible evidence only, normalize prices, score same-item confidence, apply category-specific buying playbooks, and tell the user where it is actually worth buying. Use when the user wants to 查淘宝同款、比价、看竞品、分析值不值得买、判断哪个平台更划算、比较京东拼多多唯品会价格、找最低可见可比价、识别近似款风险, or get a cross-platform price check, buying recommendation, seller-risk comparison, or marketplace research report without using APIs.
 ---
 
 # Taobao Competitor Analyzer
 
-Compare a Taobao product with the same or closest-matching listings on 京东、拼多多、唯品会 using the browser tool only. Work from a product name, Taobao title, link, screenshot, or user-provided baseline details. Return a compact purchase decision with visible price evidence, normalized comparability, match score, recommendation strength, and risk notes.
+Compare a Taobao product with the same or closest-matching listings on 京东、拼多多、唯品会 using the browser tool only. Work from a product name, Taobao title, link, screenshot, or user-provided baseline details. Return a compact purchase decision with visible price evidence, normalized comparability, match score, category-aware platform fit, recommendation strength, and risk notes.
 
 What makes this skill useful:
 - It compares comparable items instead of chasing misleading low prices.
 - It separates Taobao baseline price from competitor prices.
 - It normalizes price by spec, quantity, shipping, and promo conditions before ranking.
 - It scores same-item confidence before making a buying recommendation.
+- It applies category-specific risk thresholds instead of treating shoes, phones, skincare, and paper towels the same way.
 - It explains whether a lower price depends on coupons, membership, subsidy, or group-buy.
 - It ends with a clear buy / wait / avoid recommendation instead of just a table.
 
@@ -24,6 +25,7 @@ Use this skill when the user is effectively asking:
 - 这几个平台价格差这么多正常吗
 - 帮我做一个同款比价和购买建议
 - 这个淘宝商品换平台买值不值
+- 同样价差下哪个平台风险更低
 
 The skill should optimize for purchase decisions, not raw data collection.
 
@@ -45,21 +47,26 @@ Prefer nearby skills when the task is narrower:
    - Extract product identity: brand, model / series, variant, size / spec / count, color / flavor / version, packaging, and must-match attributes.
    - Record the Taobao price only if the user provides it or it is browser-visible.
    - If no Taobao price is available, write `淘宝基准价未提供` and do not imply whether switching platforms saves money versus Taobao.
-2. If the input is only a Taobao-style long title, compress it into the smallest searchable core:
+2. Classify the product category and buying posture.
+   - Pick the closest category from `references/category-playbooks.md`.
+   - Infer whether the user is price-first, trust-first, speed-first, exact-variant-first, or research-first.
+   - If the category or posture would change the recommendation and cannot be inferred, ask one short follow-up.
+3. If the input is only a Taobao-style long title, compress it into the smallest searchable core:
    - brand
    - model / series
    - size / spec / count
    - key variant
-3. Search the exact or lightly simplified keyword on:
+4. Search the exact or lightly simplified keyword on:
    - 京东
    - 拼多多
    - 唯品会
-4. Stay in browser-driven flows only. Do not call site APIs, hidden JSON endpoints, app-only interfaces, or unofficial scrapers.
-5. Extract the top relevant visible results from each site.
-6. Normalize each visible price into a comparable basis before ranking.
-7. Score same-item comparability before judging price.
-8. Decide with recommendation strength: `强推荐`, `弱推荐`, `仅供参考`, or `无法判断`.
-9. End with a concrete recommendation: buy on which platform, stay with Taobao, wait, or avoid for now.
+5. Stay in browser-driven flows only. Do not call site APIs, hidden JSON endpoints, app-only interfaces, or unofficial scrapers.
+6. Extract the top relevant visible results from each site.
+7. Normalize each visible price into a comparable basis before ranking.
+8. Score same-item comparability before judging price.
+9. Apply category playbook gates before recommending a lower-price platform.
+10. Decide with recommendation strength: `强推荐`, `弱推荐`, `仅供参考`, or `无法判断`.
+11. End with a concrete recommendation: buy on which platform, stay with Taobao, wait, or avoid for now.
 
 ## Input Rules
 
@@ -71,6 +78,8 @@ Prefer one of these inputs:
 - brand + model + spec
 - product name plus intended use, if there are multiple variants
 - Taobao visible price or expected Taobao budget, if the user wants a switch / stay decision
+- category cue, such as phone, skincare, baby formula, shoes, snacks, tissue, appliance, or supplement
+- buying priority, such as lowest price, official/authenticity, fast delivery, easy returns, warranty/invoice, exact color/size, or competitor research
 
 If the product name is too broad, ask one short follow-up to narrow it, for example:
 - brand
@@ -142,6 +151,31 @@ If direct site search is unstable in browser, use a public search engine query c
 
 Still use browser navigation for the actual evidence collection.
 
+## Category And Preference Routing
+
+Read `references/category-playbooks.md` when the product category is obvious or when price, trust, warranty, freshness, sizing, or authenticity can change the decision.
+
+Classify the category before final recommendation:
+- `数码/家电`: model, version, warranty, invoice, self-operated/official channel, installation, trade-in, refurbished/open-box risk.
+- `美妆/个护`: official channel, batch/expiry, sample/trial size, authenticity, sealed packaging, return limits.
+- `食品/日用品`: unit price, pack count, shelf life, shipping threshold, heavy-item delivery, commodity substitutability.
+- `服饰/鞋包`: exact color/size/style code, season/version, authenticity, return convenience, stock by size.
+- `母婴/健康/安全`: official/authorized channel, registration/approval when relevant, expiry, warranty, return policy, safety risk.
+- `图书/文具/低风险标品`: ISBN/model/count, shipping, bundle contents, seller reliability, unit price.
+- `不确定/混合`: say which playbook you used and why.
+
+Infer buying posture:
+- `低价优先`: maximize normalized savings, but only after match and risk gates pass.
+- `正品/售后优先`: prefer official, self-operated, flagship, authorized, invoice, warranty, and return clarity.
+- `速度优先`: prefer visible delivery promise and stable fulfillment even if not the cheapest.
+- `精确款优先`: prioritize exact variant, size, color, model, batch, or package count.
+- `研究优先`: broaden to near matches and substitutes, but clearly separate them from exact matches.
+
+Use category-specific price-delta thresholds:
+- For high-risk or warranty-heavy goods, require a meaningful saving before recommending a weaker channel.
+- For low-risk commodities, a clear normalized unit-price win can justify switching more easily.
+- If the category playbook conflicts with the lowest visible price, the playbook wins.
+
 ## Matching Score
 
 Treat listings as comparable only when the core attributes align.
@@ -166,6 +200,12 @@ Force the match band to `低` when any critical mismatch appears:
 - unclear warranty or authenticity for safety-sensitive or high-counterfeit-risk categories
 - missing enough information to confirm the listing is the same item
 
+Apply category overrides:
+- For high-counterfeit, safety-sensitive, or warranty-heavy categories, reduce the score when official/self-operated/authorized evidence is missing.
+- For low-risk commodities, do not over-penalize seller/channel differences when the spec, count, and unit basis are clear.
+- For apparel and shoes, exact size, color, style code, and return policy can matter as much as headline model name.
+- For beauty, baby, food, and supplements, expiry, batch, sealed packaging, and authenticity cues can be critical match evidence.
+
 If there is no close match on a platform:
 - say `未找到足够接近的同款`
 - optionally include the nearest visible alternative, clearly labeled as `近似款` or `替代款`
@@ -187,6 +227,7 @@ Use the most conservative comparable price:
 - Keep member-only, group-buy, subsidy, bank-card, and region-dependent prices separate from normal prices.
 - For multi-pack goods, compare unit price and total package value, not only headline price.
 - For electronics, apparel, beauty, and branded goods, do not let a lower price override warranty, channel, authenticity, or version mismatch.
+- Use the category playbook's preferred unit basis when available.
 
 Never recommend a cheaper platform when the cheaper listing is only cheaper because of:
 - lower specification
@@ -202,16 +243,22 @@ Use this order of judgment:
 
 1. Is the candidate the same item or only a near match
 2. Is the visible price directly comparable after normalization
-3. Is the seller/store trust level similar
-4. Are coupon, membership, subsidy, or group-buy conditions required
-5. Are shipping speed, warranty, invoice, return rights, and after-sales meaningfully different
-6. Does the user's likely preference favor lowest price, trust, delivery speed, or exact variant availability
+3. Does the category playbook allow price to dominate, or should trust/warranty/authenticity/freshness/sizing dominate
+4. Is the seller/store trust level similar
+5. Are coupon, membership, subsidy, or group-buy conditions required
+6. Are shipping speed, warranty, invoice, return rights, and after-sales meaningfully different
+7. Does the user's likely preference favor lowest price, trust, delivery speed, exact variant availability, or broad research
 
 Recommendation strength:
 - `强推荐`: high match, clear normalized price, trustworthy seller/channel, and the advantage is material.
-- `弱推荐`: high or medium match, but with one meaningful caveat such as coupon dependency, seller difference, delivery uncertainty, or missing Taobao baseline price.
+- `弱推荐`: high or medium match, but with one meaningful caveat such as coupon dependency, seller difference, delivery uncertainty, category risk, or missing Taobao baseline price.
 - `仅供参考`: partial evidence, noisy results, medium/low match, or blocked platform pages.
 - `无法判断`: no comparable listings, missing baseline for the user question, or evidence too incomplete to support a purchase decision.
+
+Do not use one universal price threshold:
+- A 5-8% saving may be weak for a phone if warranty/channel is worse.
+- A 10-20% normalized unit-price saving may matter for low-risk daily goods.
+- Any saving can be irrelevant if the exact size, color, model, expiry, or warranty does not match.
 
 If Taobao is not actually the best option, say so directly. If none of the results are truly comparable, explicitly say `当前不适合做强结论`.
 
@@ -230,6 +277,7 @@ For each selected listing, collect when visible:
 - delivery or shipping note
 - URL
 - match score and band
+- category and buying-posture note when it changes the conclusion
 - confidence: high / medium / low
 - note about why it matches or why it is only approximate
 
@@ -252,6 +300,8 @@ Return a decision first, then the evidence table.
 Start with a short verdict block:
 
 - `淘宝基准`: visible/user-provided price, or `淘宝基准价未提供`
+- `品类策略`: category playbook used and why
+- `购买偏好`: inferred or user-provided priority
 - `推荐平台`: platform or `暂不建议换平台`
 - `推荐强度`: `强推荐` / `弱推荐` / `仅供参考` / `无法判断`
 - `最低可见可比价`: platform + normalized price basis, only among comparable items
@@ -275,6 +325,7 @@ Then add:
 - `最低可见价`: platform and raw visible price
 - `最低可比价`: platform and normalized comparable price
 - `可比性判断`: high / medium / low, with reason
+- `品类判断`: why this category should prioritize price, trust, delivery, warranty, freshness, authenticity, or exact variant
 - `风险提示`: differences in package, seller, promo timing, membership price, shipping, warranty, invoice, or coupon requirements
 - `购买建议`: 直接买 / 可等等 / 只建议在某平台买 / 暂不建议下单
 - `下单前核对`: final payable price, address-based delivery, coupon eligibility, stock, warranty, and return policy
@@ -287,6 +338,7 @@ Then add:
 - If search results are noisy, prefer accuracy over completeness.
 - If the Taobao baseline price is missing, do not say the user should switch away from Taobao; say which competitor has the best visible comparable offer.
 - If the Taobao baseline is not actually the best option, say so directly.
+- If category-specific risk outweighs the price difference, recommend staying with the safer channel or waiting.
 - If none of the results are truly comparable, explicitly say `当前不适合做强结论`.
 - If the user seems purchase-ready, optimize the answer for actionability: where to buy, what to verify before paying, and what tradeoff they are accepting.
 
@@ -318,3 +370,4 @@ Do not fill missing evidence with guesses. Use:
 ## Resource
 
 - Read `references/site-notes.md` when you need execution reminders for JD, Pinduoduo, and Vipshop search behavior, evidence standards, normalized pricing, and recommendation gates.
+- Read `references/category-playbooks.md` when category, user preference, authenticity, warranty, freshness, sizing, safety, or platform fit can change the recommendation.
