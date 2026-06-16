@@ -1,8 +1,7 @@
 ---
 name: taobao-competitor-analyzer
-description: Compare a Taobao product with JD.com, Pinduoduo, and Vipshop using browser-visible evidence only, normalize prices, score same-item confidence, apply category-specific buying playbooks, and tell the user where it is actually worth buying. Use when the user wants to 查淘宝同款、比价、看竞品、分析值不值得买、判断哪个平台更划算、比较京东拼多多唯品会价格、找最低可见可比价、识别近似款风险, or get a cross-platform price check, buying recommendation, seller-risk comparison, or marketplace research report without using APIs.
+description: "Taobao price and competitor comparison assistant. Input a Taobao title/link or product need; compare JD, PDD, and Vipshop using browser-visible evidence, normalize prices, score same-item confidence, and output where to buy. Safe boundary: no login, no order submission, no payment."
 ---
-
 # Taobao Competitor Analyzer
 
 Compare a Taobao product with the same or closest-matching listings on 京东、拼多多、唯品会 using the browser tool only. Work from a product name, Taobao title, link, screenshot, or user-provided baseline details. Return a compact purchase decision with visible price evidence, normalized comparability, match score, category-aware platform fit, recommendation strength, and risk notes.
@@ -371,3 +370,10 @@ Do not fill missing evidence with guesses. Use:
 
 - Read `references/site-notes.md` when you need execution reminders for JD, Pinduoduo, and Vipshop search behavior, evidence standards, normalized pricing, and recommendation gates.
 - Read `references/category-playbooks.md` when category, user preference, authenticity, warranty, freshness, sizing, safety, or platform fit can change the recommendation.
+
+
+## P1 Safety Boundaries
+
+- Do not enter credentials, SMS codes, passwords, CAPTCHA, identity checks, addresses, or payment details for the user.
+- Do not submit orders, click checkout, click final confirmation, or initiate payment.
+- Use browser-visible or user-provided information only; final price, stock, delivery, coupons, and after-sales terms must be rechecked by the user before purchase.
