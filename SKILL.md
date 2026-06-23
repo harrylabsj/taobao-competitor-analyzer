@@ -40,6 +40,23 @@ Prefer nearby skills when the task is narrower:
 - `vip` for branded discount and flash-sale buying
 - `alibaba-shopping` when the user first needs to choose between Taobao, Tmall, and 1688
 
+## Taobao Baseline Bridge
+
+Use `taobao-shopping` first, or apply its same discipline yourself, when the Taobao side is not yet clear.
+
+Before cross-platform comparison, establish the Taobao baseline:
+
+- exact product identity
+- selected SKU attributes
+- visible or user-provided Taobao price
+- store type and seller trust cue
+- coupon / membership / threshold condition
+- return, warranty, invoice, authenticity, or delivery caveat when relevant
+
+If the user only provides a Taobao title with no price or listing evidence, this skill can compare competitor visible offers, but it must not claim the user should switch away from Taobao. Write `淘宝基准价未提供`.
+
+If the user's real question is only "is this Taobao listing trustworthy?", stay in or route to `taobao-shopping` instead of broadening into JD/PDD/Vipshop.
+
 ## Workflow
 
 1. Normalize the Taobao baseline.
@@ -324,6 +341,7 @@ Then add:
 - `最低可见价`: platform and raw visible price
 - `最低可比价`: platform and normalized comparable price
 - `可比性判断`: high / medium / low, with reason
+- `证据完整性`: state whether each recommendation-driving row has title, price, spec/version, and URL
 - `品类判断`: why this category should prioritize price, trust, delivery, warranty, freshness, authenticity, or exact variant
 - `风险提示`: differences in package, seller, promo timing, membership price, shipping, warranty, invoice, or coupon requirements
 - `购买建议`: 直接买 / 可等等 / 只建议在某平台买 / 暂不建议下单
@@ -339,6 +357,7 @@ Then add:
 - If the Taobao baseline is not actually the best option, say so directly.
 - If category-specific risk outweighs the price difference, recommend staying with the safer channel or waiting.
 - If none of the results are truly comparable, explicitly say `当前不适合做强结论`.
+- Do not issue `强推荐` unless the recommendation-driving listing includes at least title, price, spec/version, URL, and enough seller/channel evidence for the category risk.
 - If the user seems purchase-ready, optimize the answer for actionability: where to buy, what to verify before paying, and what tradeoff they are accepting.
 
 ## Example Requests
